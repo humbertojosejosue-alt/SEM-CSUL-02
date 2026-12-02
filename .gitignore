@@ -1,0 +1,15 @@
+# Godot
+.import/
+export/
+*.apk
+*.aab
+*.log
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
+
+# Chaves pessoais (NÃO envie para o GitHub!)
+keystore.properties
+*.keystore
+*.jks

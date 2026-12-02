@@ -1,0 +1,37 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Baixar código
+        uses: actions/checkout@v4
+
+      - name: 🎮 Configurar Godot 4.3
+        uses: godotengine/godot-action@v4
+        with:
+          godot-version: "4.3-stable"
+
+      - name: 📦 Baixar templates de exportação
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/
+          cd ~/.local/share/godot/export_templates/
+          wget -q https://downloads.tuxfamily.org/godotengine/4.3/Godot_v4.3-stable_export_templates.tpz
+          unzip -q Godot_v4.3-stable_export_templates.tpz
+          rm Godot_v4.3-stable_export_templates.tpz
+
+      - name: 🔨 Exportar APK
+        run: |
+          godot --headless --export-release "Android" build/app-release.apk --path .
+
+      - name: 📤 Enviar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SEM-CSUL-02-APK
+          path: build/app-release.apk
+          retention-days: 30
