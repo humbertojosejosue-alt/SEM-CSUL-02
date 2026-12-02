@@ -13,51 +13,64 @@ jobs:
       - name: 📥 Baixar código
         uses: actions/checkout@v4
 
-      - name: 🎮 Baixar Godot 4.3
+      - name: 🎮 Baixar e instalar Godot 4.3
         run: |
-          mkdir -p ~/godot
-          cd ~/godot
+          sudo apt-get update && sudo apt-get install -y unzip
           wget -q https://downloads.tuxfamily.org/godotengine/4.3/Godot_v4.3-stable_linux.x86_64.zip
           unzip -q Godot_v4.3-stable_linux.x86_64.zip
-          echo "GODOT_BIN=$HOME/godot/Godot_v4.3-stable_linux.x86_64" >> $GITHUB_ENV
+          chmod +x Godot_v4.3-stable_linux.x86_64
+          echo "GODOT_BIN=$PWD/Godot_v4.3-stable_linux.x86_64" >> $GITHUB_ENV
 
       - name: 📦 Baixar templates de exportação
         run: |
           mkdir -p ~/.local/share/godot/export_templates/4.3.stable/
-          cd ~/.local/share/godot/export_templates/
           wget -q https://downloads.tuxfamily.org/godotengine/4.3/Godot_v4.3-stable_export_templates.tpz
-          unzip -q Godot_v4.3-stable_export_templates.tpz
+          unzip -q Godot_v4.3-stable_export_templates.tpz -d ~/.local/share/godot/export_templates/4.3.stable/
 
-      - name: 🔑 Gerar chave de assinatura automaticamente
+      - name: 🔑 Gerar chave de assinatura
         run: |
-          mkdir -p ~/.android/
-          keytool -genkey -v -keystore ~/.android/debug.keystore \
-            -alias androiddebugkey \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass android -keypass android \
-            -dname "CN=Android Debug,O=Android,C=US"
-          echo "KEYSTORE_FILE=$HOME/.android/debug.keystore" >> $GITHUB_ENV
+          keytool -genkey -noprompt -keystore debug.keystore \
+            -alias semcsul -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass senha123 -keypass senha123 \
+            -dname "CN=SEM-CSUL02, O=Game, C=BR"
 
-      - name: 📝 Configurar exportação sem precisar de segredos
+      - name: 📝 Atualizar export_presets.cfg com chave
         run: |
           cat > export_presets.cfg << 'PRESETS'
-          [preset.0]
-          name="Android"
-          platform="Android"
-          runnable=true
-          default_release=true
-          [preset.0.options]
-          package/name="com.semcsul02.jogo"
-          package/version_name="1.0.0"
-          package/version_code=1
-          package/minimum_api=26
-          package/target_sdk=34
-          PRESETS
+[preset.0]
+name="Android"
+platform="Android"
+runnable=true
+default_release=true
+
+[preset.0.options]
+package/name="com.semcsul02.jogo"
+package/version_name="1.0.0"
+package/version_code=1
+package/minimum_api=26
+package/target_sdk=34
+screens/orientation="landscape"
+screens/support_small=true
+screens/support_normal=true
+screens/support_large=true
+screens/support_xlarge=true
+permissions/internet=false
+permissions/access_network_state=false
+permissions/write_external_storage=false
+permissions/read_external_storage=false
+rendering/quality/driver/vulkan=true
+rendering/quality/driver/vulkan_preferred=true
+android/keystore/debug=true
+android/keystore/release="debug.keystore"
+android/keystore/release_password="senha123"
+android/keystore/alias="semcsul"
+android/keystore/alias_password="senha123"
+PRESETS
 
       - name: 🔨 Exportar APK
         run: |
           mkdir -p build
-          ${{ env.GODOT_BIN }} --headless --export-release "Android" build/app-release.apk --path .
+          ${{ env.GODOT_BIN }} --headless --export-release "Android" build/app-release.apk .
 
       - name: ✅ Verificar APK
         run: |
@@ -65,11 +78,11 @@ jobs:
             echo "✅ APK criado com sucesso!"
             ls -lh build/app-release.apk
           else
-            echo "❌ Erro: APK não foi criado"
+            echo "❌ Erro: APK não encontrado"
             exit 1
           fi
 
-      - name: 📤 Disponibilizar APK para download
+      - name: 📤 Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
           name: 📲 SEM-CSUL-02-Jogo-APK
