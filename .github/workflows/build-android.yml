@@ -9,18 +9,65 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: 📥 Pegar código
+        uses: actions/checkout@v4
 
-      - name: Setup Godot
-        uses: godotengine/godot-action@v4
-        with:
-          godot-version: "4.3"
-          export-platform: Android
-          export-presets: export_presets.cfg
-          output: app-release.apk
+      - name: 🎯 Baixar Godot e compilar
+        run: |
+          sudo apt-get update && sudo apt-get install -y unzip wget openjdk-17-jre
 
-      - uses: actions/upload-artifact@v4
+          echo "Baixando Godot 4.3..."
+          wget -q https://downloads.tuxfamily.org/godotengine/4.3/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q Godot_v4.3-stable_linux.x86_64.zip
+          chmod +x Godot_v4.3-stable_linux.x86_64
+
+          echo "Baixando templates de exportação..."
+          mkdir -p ~/.local/share/godot/export_templates/4.3.stable/
+          wget -q https://downloads.tuxfamily.org/godotengine/4.3/Godot_v4.3-stable_export_templates.tpz
+          unzip -q Godot_v4.3-stable_export_templates.tpz -d ~/.local/share/godot/export_templates/4.3.stable/
+
+          echo "Gerando chave de assinatura..."
+          keytool -genkey -noprompt -keystore debug.keystore \
+            -alias jogo -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass senha123 -keypass senha123 \
+            -dname "CN=Jogo, O=SEM-CSUL02, C=BR"
+
+          echo "Atualizando configuração..."
+          cat > export_presets.cfg << 'PRESETS'
+[preset.0]
+name="Android"
+platform="Android"
+runnable=true
+default_release=true
+
+[preset.0.options]
+package/name="com.semcsul02.jogo"
+package/version_name="1.0.0"
+package/version_code=1
+package/minimum_api=26
+package/target_sdk=34
+screens/orientation="landscape"
+android/keystore/release="debug.keystore"
+android/keystore/release_password="senha123"
+android/keystore/alias="jogo"
+android/keystore/alias_password="senha123"
+PRESETS
+
+          echo "Exportando APK..."
+          mkdir -p build
+          ./Godot_v4.3-stable_linux.x86_64 --headless --export-release "Android" build/app-release.apk .
+
+          if [ -f build/app-release.apk ]; then
+            echo "✅ SUCESSO! APK criado!"
+            ls -lh build/app-release.apk
+          else
+            echo "❌ Falha ao criar APK"
+            exit 1
+          fi
+
+      - name: 📤 Disponibilizar APK
+        uses: actions/upload-artifact@v4
         with:
           name: SEM-CSUL-02-APK
-          path: app-release.apk
+          path: build/app-release.apk
           retention-days: 90
