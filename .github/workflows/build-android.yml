@@ -13,38 +13,46 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Instala dependências
-        run: |
-          sudo apt-get update && sudo apt-get install -y wget unzip openjdk-17-jdk-headless
+        run: sudo apt-get update && sudo apt-get install -y wget unzip
 
       - name: Baixa Godot 4.3
         run: |
-          GODOT_URL="https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip"
-          wget --timeout=60 --tries=3 "$GODOT_URL" -O godot.zip
+          wget -q "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip" -O godot.zip
           unzip -q godot.zip
           chmod +x Godot_v4.3-stable_linux.x86_64
 
-      - name: Baixa e instala templates de exportação
+      - name: Baixa templates de exportação
         run: |
           mkdir -p ~/.local/share/godot/export_templates/4.3.stable/
-          TEMPLATES_URL="https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz"
-          wget --timeout=120 --tries=3 "$TEMPLATES_URL" -O templates.tpz
+          wget -q "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz" -O templates.tpz
           unzip -q templates.tpz -d temp_templates
-          
-          echo "=== Conteúdo completo ==="
-          find temp_templates -type f
-          
-          # Arquivos estão em temp_templates/templates/
           cp temp_templates/templates/android_debug.apk ~/.local/share/godot/export_templates/4.3.stable/
           cp temp_templates/templates/android_release.apk ~/.local/share/godot/export_templates/4.3.stable/
-          
-          echo "✅ Templates copiados com sucesso!"
-          ls -lh ~/.local/share/godot/export_templates/4.3.stable/
+
+      - name: Cria configuração de exportação automaticamente
+        run: |
+          cat > export_presets.cfg << 'PRESETS'
+[preset.0]
+name="Android"
+platform="Android"
+runnable=true
+debug=true
+release=false
+path="build/semcsul02.apk"
+export_filter=0
+
+[preset.0.options]
+android/package/name="game.semcsul02.app"
+android/package/unique_name="game.semcsul02.app"
+PRESETS
+          echo "✅ Arquivo de configuração criado"
+          cat export_presets.cfg
 
       - name: Exporta APK
         run: |
           mkdir -p build
-          ./Godot_v4.3-stable_linux.x86_64 --headless --path . --export-debug "Android" build/SEM-CSUL-02.apk
-          if [ -f "build/SEM-CSUL-02.apk" ]; then
+          ./Godot_v4.3-stable_linux.x86_64 --headless --path . --export-debug "Android" build/semcsul02.apk
+          if [ -f "build/semcsul02.apk" ]; then
             echo "✅ APK CRIADO COM SUCESSO!"
             ls -lh build/
           else
@@ -56,5 +64,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: SEM-CSUL-02-APK
-          path: build/SEM-CSUL-02.apk
+          path: build/semcsul02.apk
           retention-days: 30
