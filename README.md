@@ -1,25 +1,10 @@
-# 🎮 SEM-CSUL 02
+# SEM-CSUL 02
 
-Motor de jogo completo para Android, pronto para compilar no GitHub!
+Jogo 3D de mundo aberto.
 
-## ✅ O que está incluído:
-- ✅ Personagem com movimento suave
-- ✅ Câmera de terceira pessoa
-- ✅ Árvores sólidas com colisão
-- ✅ Gramas e arbustos interativos
-- ✅ Configuração otimizada para Android
-- ✅ GitHub Actions configurado — compila APK automaticamente
+## 🎮 Controles
+- **W A S D** — Movimentar
+- **Espaço** — Pular
 
-## 🚀 Como usar:
-1. Faça upload desta pasta para seu repositório GitHub
-2. Vá em: Settings → Secrets → Actions
-3. Adicione suas chaves de assinatura do Android
-4. Vá em Actions → Build Android APK → Run workflow
-5. ✅ Baixe o APK pronto na aba Artifacts!
-
-## 📱 Controles no jogo:
-- WASD = Mover
-- Espaço = Pular
-- Shift = Correr
-
-Versão: 1.0 | Godot 4.3
+## 📱 Compilação
+O APK é gerado automaticamente no GitHub Actions.
