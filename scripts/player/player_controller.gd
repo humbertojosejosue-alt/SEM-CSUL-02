@@ -5,7 +5,7 @@ extends CharacterBody3D
 @export var jump_force: float = 4.0
 @export var gravity: float = 9.8
 
-var velocity: Vector3 = Vector3.ZERO
+var _velocity: Vector3 = Vector3.ZERO
 
 func _physics_process(delta: float) -> void:
 	var dir: Vector3 = Vector3.ZERO
@@ -27,15 +27,16 @@ func _physics_process(delta: float) -> void:
 	
 	if dir != Vector3.ZERO:
 		look_at(global_position + dir, Vector3.UP)
-		velocity.x = dir.x * current_speed
-		velocity.z = dir.z * current_speed
+		_velocity.x = dir.x * current_speed
+		_velocity.z = dir.z * current_speed
 	else:
-		velocity.x = move_toward(velocity.x, 0, speed)
-		velocity.z = move_toward(velocity.z, 0, speed)
+		_velocity.x = move_toward(_velocity.x, 0, speed)
+		_velocity.z = move_toward(_velocity.z, 0, speed)
 	
 	if Input.is_action_just_pressed("jump") and is_on_floor():
-		velocity.y = jump_force
+		_velocity.y = jump_force
 	
-	velocity.y -= gravity * delta
+	_velocity.y -= gravity * delta
+	velocity = _velocity
 	
 	move_and_slide()

@@ -23,38 +23,32 @@ jobs:
           unzip -q godot.zip
           chmod +x Godot_v4.3-stable_linux.x86_64
 
-      - name: Lista arquivos do projeto
+      - name: Baixa templates de exportação Android
         run: |
-          echo "=== Arquivos no projeto ==="
-          ls -la
-          echo "=== Cena principal ==="
-          ls -la scenes/
-          echo "=== Configuração ==="
-          cat project.godot | head -20
+          mkdir -p ~/.local/share/godot/export_templates/4.3.stable/
+          TEMPLATES_URL="https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz"
+          wget --timeout=120 --tries=3 "$TEMPLATES_URL" -O templates.tpz
+          unzip -q templates.tpz -d templates
+          cp templates/android_debug.apk ~/.local/share/godot/export_templates/4.3.stable/
+          cp templates/android_release.apk ~/.local/share/godot/export_templates/4.3.stable/
+          echo "Templates instalados!"
+          ls -lh ~/.local/share/godot/export_templates/4.3.stable/
 
-      - name: Testa se Godot abre
-        run: |
-          ./Godot_v4.3-stable_linux.x86_64 --headless --version
-
-      - name: Tenta exportar com log detalhado
+      - name: Exporta APK
         run: |
           mkdir -p build
-          echo "Iniciando exportação..."
-          ./Godot_v4.3-stable_linux.x86_64 --headless --path . --export-debug "Android" build/SEM-CSUL-02.apk 2>&1 | tee export_log.txt
-          echo "=== Resultado ==="
-          ls -la build/ 2>/dev/null || echo "Pasta build vazia"
+          ./Godot_v4.3-stable_linux.x86_64 --headless --path . --export-debug "Android" build/SEM-CSUL-02.apk
           if [ -f "build/SEM-CSUL-02.apk" ]; then
-            echo "✅ SUCESSO: APK criado!"
+            echo "✅ APK CRIADO COM SUCESSO!"
+            ls -lh build/
           else
-            echo "⚠️ APK não gerado — salvando log..."
-            mkdir -p build
-            cp export_log.txt build/
+            echo "❌ Falha ao criar APK"
+            exit 1
           fi
 
-      - name: Upload do resultado
+      - name: Faz upload do APK
         uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: SEM-CSUL-02-Resultado
-          path: build/
+          name: SEM-CSUL-02-APK
+          path: build/SEM-CSUL-02.apk
           retention-days: 30
