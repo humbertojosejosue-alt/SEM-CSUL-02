@@ -14,7 +14,7 @@ jobs:
 
       - name: Instala dependências
         run: |
-          sudo apt-get update && sudo apt-get install -y wget unzip
+          sudo apt-get update && sudo apt-get install -y wget unzip openjdk-17-jdk-headless
 
       - name: Baixa Godot 4.3
         run: |
@@ -23,26 +23,16 @@ jobs:
           unzip -q godot.zip
           chmod +x Godot_v4.3-stable_linux.x86_64
 
-      - name: Cria perfil de exportação
-        run: |
-          cat > export_presets.cfg << 'PRESETS'
-          [preset.0]
-          name="Android"
-          platform="Android"
-          runnable=true
-          debug=false
-          release=true
-          path="build/SEM-CSUL-02.apk"
-          PRESETS
-
       - name: Exporta APK
         run: |
           mkdir -p build
-          ./Godot_v4.3-stable_linux.x86_64 --headless --path . --export-release "Android" build/SEM-CSUL-02.apk || true
+          ./Godot_v4.3-stable_linux.x86_64 --headless --path . --export-debug "Android" build/SEM-CSUL-02.apk 2>&1
+          ls -lh build/
 
-      - name: Upload
+      - name: Upload do APK
         uses: actions/upload-artifact@v4
+        if: success()
         with:
           name: SEM-CSUL-02-APK
-          path: build/
+          path: build/*.apk
           retention-days: 30
