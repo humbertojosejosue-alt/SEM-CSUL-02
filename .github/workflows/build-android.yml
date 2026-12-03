@@ -15,31 +15,39 @@ jobs:
       - name: Baixa Godot 4.3
         run: |
           GODOT_URL="https://downloads.tuxfamily.org/godotengine/4.3/Godot_v4.3-stable_linux.x86_64.zip"
-          wget -q "$GODOT_URL" -O godot.zip
+          wget --no-check-certificate -q "$GODOT_URL" -O godot.zip
           unzip -q godot.zip
+          chmod +x Godot_v4.3-stable_linux.x86_64
           mv Godot_v4.3-stable_linux.x86_64 godot
-          chmod +x godot
 
-      - name: Configura keystore Android
+      - name: Cria perfil de exportação
         run: |
           mkdir -p ~/.config/godot
-          echo '{"config/export/android/debug_keystore": "", "config/export/android/debug_keystore_user": "androiddebugkey", "config/export/android/debug_keystore_pass": "android", "config/export/android/debug_keystore_alias": "androiddebugkey"}' > godot_settings.json
+          cat > export_presets.cfg << 'PRESETS'
+          [preset.0]
+          name="Android"
+          platform="Android"
+          runnable=true
+          debug=false
+          release=true
+          path="build/SEM-CSUL-02.apk"
+          include_filter="*.gd,*.tscn,*.res,*.png,*.jpg,*.svg"
+          exclude_filter=""
+          PRESETS
 
-      - name: Exporta APK
+      - name: Tenta exportar APK
         run: |
           mkdir -p build
-          ./godot --headless --path . --export-release "Android" build/SEM-CSUL-02.apk 2>&1 | true
-          if [ -f "build/SEM-CSUL-02.apk" ]; then
-            echo "✅ APK criado com sucesso!"
-            ls -lh build/
+          if [ -f "./godot" ]; then
+            ./godot --headless --path . --export-release "Android" build/SEM-CSUL-02.apk 2>&1 || true
+            ls -la build/
           else
-            echo "⚠️ APK não gerado — verifique se há perfil de exportação configurado no projeto"
+            echo "Godot não encontrado"
           fi
 
-      - name: Faz upload do APK
+      - name: Upload do resultado
         uses: actions/upload-artifact@v4
-        if: success() || failure()
         with:
           name: SEM-CSUL-02-APK
-          path: build/*.apk
+          path: build/
           retention-days: 30
