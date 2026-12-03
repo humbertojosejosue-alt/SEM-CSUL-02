@@ -23,16 +23,38 @@ jobs:
           unzip -q godot.zip
           chmod +x Godot_v4.3-stable_linux.x86_64
 
-      - name: Exporta APK
+      - name: Lista arquivos do projeto
+        run: |
+          echo "=== Arquivos no projeto ==="
+          ls -la
+          echo "=== Cena principal ==="
+          ls -la scenes/
+          echo "=== Configuração ==="
+          cat project.godot | head -20
+
+      - name: Testa se Godot abre
+        run: |
+          ./Godot_v4.3-stable_linux.x86_64 --headless --version
+
+      - name: Tenta exportar com log detalhado
         run: |
           mkdir -p build
-          ./Godot_v4.3-stable_linux.x86_64 --headless --path . --export-debug "Android" build/SEM-CSUL-02.apk 2>&1
-          ls -lh build/
+          echo "Iniciando exportação..."
+          ./Godot_v4.3-stable_linux.x86_64 --headless --path . --export-debug "Android" build/SEM-CSUL-02.apk 2>&1 | tee export_log.txt
+          echo "=== Resultado ==="
+          ls -la build/ 2>/dev/null || echo "Pasta build vazia"
+          if [ -f "build/SEM-CSUL-02.apk" ]; then
+            echo "✅ SUCESSO: APK criado!"
+          else
+            echo "⚠️ APK não gerado — salvando log..."
+            mkdir -p build
+            cp export_log.txt build/
+          fi
 
-      - name: Upload do APK
+      - name: Upload do resultado
         uses: actions/upload-artifact@v4
-        if: success()
+        if: always()
         with:
-          name: SEM-CSUL-02-APK
-          path: build/*.apk
+          name: SEM-CSUL-02-Resultado
+          path: build/
           retention-days: 30
