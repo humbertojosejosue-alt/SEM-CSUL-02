@@ -23,15 +23,25 @@ jobs:
           unzip -q godot.zip
           chmod +x Godot_v4.3-stable_linux.x86_64
 
-      - name: Baixa templates de exportação Android
+      - name: Baixa e instala templates de exportação
         run: |
           mkdir -p ~/.local/share/godot/export_templates/4.3.stable/
           TEMPLATES_URL="https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz"
           wget --timeout=120 --tries=3 "$TEMPLATES_URL" -O templates.tpz
           unzip -q templates.tpz -d templates
-          cp templates/android_debug.apk ~/.local/share/godot/export_templates/4.3.stable/
-          cp templates/android_release.apk ~/.local/share/godot/export_templates/4.3.stable/
-          echo "Templates instalados!"
+          
+          # Verifica estrutura e copia os arquivos
+          echo "=== Conteúdo da pasta templates ==="
+          ls -la templates/
+          
+          # Os arquivos ficam na raiz ou em subpasta? Vamos procurar
+          find templates -name "*.apk"
+          
+          # Copia para o destino correto
+          cp templates/*android_debug.apk ~/.local/share/godot/export_templates/4.3.stable/android_debug.apk
+          cp templates/*android_release.apk ~/.local/share/godot/export_templates/4.3.stable/android_release.apk
+          
+          echo "✅ Templates instalados com sucesso!"
           ls -lh ~/.local/share/godot/export_templates/4.3.stable/
 
       - name: Exporta APK
