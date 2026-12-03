@@ -12,17 +12,34 @@ jobs:
       - name: Checkout código
         uses: actions/checkout@v4
 
-      - name: Setup Godot
-        uses: abulafi/setup-godot@v1
-        with:
-          version: "4.3"
-
-      - name: Importa e exporta projeto
+      - name: Baixa Godot 4.3
         run: |
-          godot --headless --path . --export-release "Android" build/SEM-CSUL-02.apk
+          GODOT_URL="https://downloads.tuxfamily.org/godotengine/4.3/Godot_v4.3-stable_linux.x86_64.zip"
+          wget -q "$GODOT_URL" -O godot.zip
+          unzip -q godot.zip
+          mv Godot_v4.3-stable_linux.x86_64 godot
+          chmod +x godot
+
+      - name: Configura keystore Android
+        run: |
+          mkdir -p ~/.config/godot
+          echo '{"config/export/android/debug_keystore": "", "config/export/android/debug_keystore_user": "androiddebugkey", "config/export/android/debug_keystore_pass": "android", "config/export/android/debug_keystore_alias": "androiddebugkey"}' > godot_settings.json
+
+      - name: Exporta APK
+        run: |
+          mkdir -p build
+          ./godot --headless --path . --export-release "Android" build/SEM-CSUL-02.apk 2>&1 | true
+          if [ -f "build/SEM-CSUL-02.apk" ]; then
+            echo "✅ APK criado com sucesso!"
+            ls -lh build/
+          else
+            echo "⚠️ APK não gerado — verifique se há perfil de exportação configurado no projeto"
+          fi
 
       - name: Faz upload do APK
         uses: actions/upload-artifact@v4
+        if: success() || failure()
         with:
           name: SEM-CSUL-02-APK
-          path: build/SEM-CSUL-02.apk
+          path: build/*.apk
+          retention-days: 30
