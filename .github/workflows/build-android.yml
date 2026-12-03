@@ -12,17 +12,19 @@ jobs:
       - name: Checkout código
         uses: actions/checkout@v4
 
+      - name: Instala dependências
+        run: |
+          sudo apt-get update && sudo apt-get install -y wget unzip
+
       - name: Baixa Godot 4.3
         run: |
-          GODOT_URL="https://downloads.tuxfamily.org/godotengine/4.3/Godot_v4.3-stable_linux.x86_64.zip"
-          wget --no-check-certificate -q "$GODOT_URL" -O godot.zip
+          GODOT_URL="https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip"
+          wget --timeout=60 --tries=3 "$GODOT_URL" -O godot.zip
           unzip -q godot.zip
           chmod +x Godot_v4.3-stable_linux.x86_64
-          mv Godot_v4.3-stable_linux.x86_64 godot
 
       - name: Cria perfil de exportação
         run: |
-          mkdir -p ~/.config/godot
           cat > export_presets.cfg << 'PRESETS'
           [preset.0]
           name="Android"
@@ -31,21 +33,14 @@ jobs:
           debug=false
           release=true
           path="build/SEM-CSUL-02.apk"
-          include_filter="*.gd,*.tscn,*.res,*.png,*.jpg,*.svg"
-          exclude_filter=""
           PRESETS
 
-      - name: Tenta exportar APK
+      - name: Exporta APK
         run: |
           mkdir -p build
-          if [ -f "./godot" ]; then
-            ./godot --headless --path . --export-release "Android" build/SEM-CSUL-02.apk 2>&1 || true
-            ls -la build/
-          else
-            echo "Godot não encontrado"
-          fi
+          ./Godot_v4.3-stable_linux.x86_64 --headless --path . --export-release "Android" build/SEM-CSUL-02.apk || true
 
-      - name: Upload do resultado
+      - name: Upload
         uses: actions/upload-artifact@v4
         with:
           name: SEM-CSUL-02-APK
