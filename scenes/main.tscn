@@ -1,0 +1,36 @@
+[gd_scene load_steps=3 format=3 uid="uid://b8xkq3y7z"]
+
+[ext_resource type="Script" path="res://scripts/world/vegetation_manager.gd" id="1"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.866025, 0.5, 0, -0.5, 0.866025, 0, 5, 8)
+fov = 60.0
+
+[node name="Player" type="CharacterBody3D" parent="."]
+script = preload("res://scripts/player/player_controller.gd")
+
+[node name="Mesh" type="MeshInstance3D" parent="Player"]
+mesh = CapsuleMesh.new()
+mesh.radius = 0.4
+mesh.height = 1.6
+material_override = StandardMaterial3D.new()
+material_override.albedo_color = Color(0.8, 0.6, 0.4)
+
+[node name="Collision" type="CollisionShape3D" parent="Player"]
+shape = CapsuleShape3D.new()
+shape.radius = 0.4
+shape.height = 1.6
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = BoxMesh.new()
+mesh.size = Vector3(50, 1, 50)
+material_override = StandardMaterial3D.new()
+material_override.albedo_color = Color(0.35, 0.55, 0.25)
+
+[node name="GroundCollider" type="StaticBody3D" parent="."]
+[node name="GroundShape" type="CollisionShape3D" parent="GroundCollider"]
+shape = BoxShape3D.new()
+shape.size = Vector3(50, 1, 50)

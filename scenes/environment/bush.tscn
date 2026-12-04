@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3 uid="uid://f5w4v3u2x"]
+
+[ext_resource type="Script" path="res://scripts/world/vegetation.gd" id="1"]
+
+[node name="Bush" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Foliage" type="MeshInstance3D" parent="."]
+mesh = SphereMesh.new()
+mesh.radius = 0.6
+mesh.height = 0.8
+material_override = StandardMaterial3D.new()
+material_override.albedo_color = Color(0.25, 0.55, 0.18)

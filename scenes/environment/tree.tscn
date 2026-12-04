@@ -1,0 +1,23 @@
+[gd_scene load_steps=1 format=3 uid="uid://e7x6y5z4w"]
+
+[node name="Tree" type="StaticBody3D"]
+
+[node name="Trunk" type="MeshInstance3D" parent="."]
+mesh = CylinderMesh.new()
+mesh.radius = 0.25
+mesh.height = 2.5
+material_override = StandardMaterial3D.new()
+material_override.albedo_color = Color(0.45, 0.3, 0.15)
+
+[node name="Foliage" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+mesh = CylinderMesh.new()
+mesh.radius = 1.2
+mesh.height = 2.2
+material_override = StandardMaterial3D.new()
+material_override.albedo_color = Color(0.2, 0.5, 0.15)
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = CylinderShape3D.new()
+shape.radius = 0.4
+shape.height = 2.5

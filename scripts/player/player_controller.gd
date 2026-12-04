@@ -2,41 +2,42 @@ extends CharacterBody3D
 
 @export var speed: float = 5.0
 @export var sprint_speed: float = 8.0
-@export var jump_force: float = 4.0
-@export var gravity: float = 9.8
+@export var jump_velocity: float = 4.5
 
-var _velocity: Vector3 = Vector3.ZERO
+var forward: bool = false
+var backward: bool = false
+var left: bool = false
+var right: bool = false
+var jump: bool = false
+var sprint: bool = false
 
-func _physics_process(delta: float) -> void:
-	var dir: Vector3 = Vector3.ZERO
-	
-	if Input.is_action_pressed("move_forward"):
-		dir -= transform.basis.z
-	if Input.is_action_pressed("move_backward"):
-		dir += transform.basis.z
-	if Input.is_action_pressed("move_left"):
-		dir -= transform.basis.x
-	if Input.is_action_pressed("move_right"):
-		dir += transform.basis.x
-	
-	dir = dir.normalized()
-	
-	var current_speed: float = speed
-	if Input.is_action_pressed("sprint"):
-		current_speed = sprint_speed
+func _process(delta):
+	forward = Input.is_action_pressed("move_forward")
+	backward = Input.is_action_pressed("move_backward")
+	left = Input.is_action_pressed("move_left")
+	right = Input.is_action_pressed("move_right")
+	jump = Input.is_action_just_pressed("jump")
+	sprint = Input.is_action_pressed("sprint")
+
+func _physics_process(delta):
+	var dir = get_movement_direction()
+	var current_speed = sprint_speed if sprint else speed
 	
 	if dir != Vector3.ZERO:
-		look_at(global_position + dir, Vector3.UP)
-		_velocity.x = dir.x * current_speed
-		_velocity.z = dir.z * current_speed
+		velocity.x = dir.x * current_speed
+		velocity.z = dir.z * current_speed
 	else:
-		_velocity.x = move_toward(_velocity.x, 0, speed)
-		_velocity.z = move_toward(_velocity.z, 0, speed)
+		velocity.x = move_toward(velocity.x, 0, current_speed)
+		velocity.z = move_toward(velocity.z, 0, current_speed)
 	
-	if Input.is_action_just_pressed("jump") and is_on_floor():
-		_velocity.y = jump_force
+	if jump and is_on_floor():
+		velocity.y = jump_velocity
 	
-	_velocity.y -= gravity * delta
-	velocity = _velocity
-	
+	velocity.y -= 9.8 * delta
 	move_and_slide()
+
+func get_movement_direction() -> Vector3:
+	var x = (1.0 if right else 0.0) - (1.0 if left else 0.0)
+	var z = (1.0 if backward else 0.0) - (1.0 if forward else 0.0)
+	var dir = Vector3(x, 0.0, z).normalized()
+	return dir
