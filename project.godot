@@ -48,3 +48,7 @@ sprint={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":419,"keycode":419,"unicode":0,"pressed":false,"echo":false,"script":null)]
 }
+interact={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":69,"keycode":69,"unicode":0,"pressed":false,"echo":false,"script":null)]
+}

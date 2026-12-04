@@ -1,0 +1,26 @@
+[gd_scene load_steps=2 format=3 uid="uid://a1b2c3d4"]
+
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="1"]
+
+[node name="AbandonedHouse" type="Node3D"]
+script = ExtResource("1")
+interaction_message = "Uma casa abandonada, parece que ninguém mora aqui há anos..."
+add_to_group("interactable")
+
+[node name="Walls" type="MeshInstance3D" parent="."]
+mesh = BoxMesh.new()
+mesh.size = Vector3(8, 4, 6)
+material_override = StandardMaterial3D.new()
+material_override.albedo_color = Color(0.4, 0.38, 0.32)
+
+[node name="Roof" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+mesh = BoxMesh.new()
+mesh.size = Vector3(9, 0.6, 7)
+material_override = StandardMaterial3D.new()
+material_override.albedo_color = Color(0.25, 0.22, 0.18)
+
+[node name="Collision" type="StaticBody3D" parent="."]
+[node name="HouseCollision" type="CollisionShape3D" parent="Collision"]
+shape = BoxShape3D.new()
+shape.size = Vector3(8, 4, 6)
